@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerador de Senhas</title>
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          background-color: #1e1e2e;
+          color: #ffffff;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+        }
+
+        .card {
+          background-color: #2a2a3e;
+          padding: 40px;
+          border-radius: 16px;
+          width: 360px;
+          box-shadow: 0 0 30px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+          text-align: center;
+          margin-bottom: 24px;
+          font-size: 22px;
+          color: #a78bfa;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 8px;
+          font-size: 14px;
+          color: #cccccc;
+        }
+
+        input[type="range"] {
+          width: 100%;
+          accent-color: #a78bfa;
+        }
+
+        .opcoes {
+          margin: 16px 0;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .opcoes label {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 15px;
+          color: #ffffff;
+        }
+
+        button {
+          width: 100%;
+          padding: 12px;
+          background-color: #a78bfa;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-size: 16px;
+          cursor: pointer;
+          margin-top: 16px;
+          transition: background 0.2s;
+        }
+
+        button:hover {
+          background-color: #7c5cbf;
+        }
+
+        .resultado {
+          margin-top: 20px;
+          background-color: #1e1e2e;
+          border-radius: 8px;
+          padding: 14px;
+          text-align: center;
+          font-size: 18px;
+          letter-spacing: 2px;
+          color: #a78bfa;
+          word-break: break-all;
+          min-height: 50px;
+        }
+
+        .copiar {
+          background-color: #3a3a5e;
+          margin-top: 8px;
+          font-size: 14px;
+        }
+
+        .copiar:hover {
+          background-color: #4a4a7e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🔐 Gerador de Senhas</h1>
+
+    <label>Tamanho da senha: <strong id="valorTamanho">12</strong></label>
+    <input type="range" id="tamanho" min="4" max="32" value="12"
+           oninput="document.getElementById('valorTamanho').textContent = this.value">
+
+    <div class="opcoes">
+        <label><input type="checkbox" id="letras" checked> Letras (a-z, A-Z)</label>
+        <label><input type="checkbox" id="numeros" checked> Números (0-9)</label>
+        <label><input type="checkbox" id="simbolos"> Símbolos (!@#$%)</label>
+    </div>
+
+    <button onclick="gerarSenha()">⚡ Gerar Senha</button>
+
+    <div class="resultado" id="resultado">— sua senha aparece aqui —</div>
+
+    <button class="copiar" onclick="copiarSenha()">📋 Copiar Senha</button>
+</div>
+
+<script>
+    async function gerarSenha() {
+      const tamanho  = document.getElementById('tamanho').value;
+      const letras   = document.getElementById('letras').checked;
+      const numeros  = document.getElementById('numeros').checked;
+      const simbolos = document.getElementById('simbolos').checked;
+
+      const url = `http://localhost:8080/senha/gerar?tamanho=${tamanho}&letras=${letras}&numeros=${numeros}&simbolos=${simbolos}`;
+
+      const resposta = await fetch(url);
+      const senha = await resposta.text();
+
+      document.getElementById('resultado').textContent = senha;
+    }
+
+    function copiarSenha() {
+      const senha = document.getElementById('resultado').textContent;
+      navigator.clipboard.writeText(senha);
+      alert('Senha copiada!');
+    }
+</script>
+
+</body>
+</html>
